@@ -19,34 +19,49 @@ def speak(text):
 
 def send_remote_command(action):
     try:
-        r = requests.post(f"{SERVER_URL}/command/{action}")
+        print(f"Envoi de la commande '{action}' au serveur...")
+        r = requests.post(f"{SERVER_URL}/command/{action}", timeout=5)
         data = r.json()
+
         if data.get("status") == "success":
             speak("Commande exécutée avec succès.")
             print("Succès : commande distante exécutée.")
-            print("Résultat :")
-            print(data.get("output", ""))
+            print(f"Résultat : {data.get('output', '')}")
         else:
             speak("Erreur lors de l'exécution.")
+            print("Erreur serveur :", data.get("message", ""))
+    except requests.exceptions.Timeout:
+        speak("Le serveur ne répond pas.")
+        print("Timeout : le serveur n’a pas répondu à temps.")
     except Exception as e:
-        speak(f"Impossible de joindre le serveur : {e}")
+        speak("Impossible de joindre le serveur.")
+        print(f"Erreur de connexion : {e}")
 
 def handle_command(text):
     text = text.lower()
+
     if "bonjour" in text:
         print("Succès : voix détectée, tu as dit 'bonjour' !")
         speak("Bonjour Maxence, comment puis-je t’aider ?")
+
+        # Envoie la commande 'bonjour' au serveur distant
+        send_remote_command("bonjour")
+
     elif "docker" in text and "redémarre" in text:
         send_remote_command("docker_restart")
+
     elif "mise à jour" in text or "update" in text:
         send_remote_command("update_system")
+
     elif "espace disque" in text or "storage" in text:
         send_remote_command("check_disk")
+
     elif "au revoir" in text or "stop" in text:
         speak("Au revoir Maxence !")
         exit(0)
+
     else:
-        print("Aucun mot clé détecté.")
+        print("❌ Aucun mot clé détecté.")
         speak("Je n’ai pas compris. Peux-tu répéter ?")
 
 def listen():
