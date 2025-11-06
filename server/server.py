@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-import os
 import subprocess
 
 app = FastAPI()
@@ -10,15 +9,20 @@ def root():
 
 @app.post("/command/{action}")
 def execute_command(action: str):
-    # Liste de commandes autorisées (sécurité)
     allowed = {
         "docker_restart": "sudo systemctl restart docker",
         "update_system": "sudo apt update && sudo apt upgrade -y",
         "check_disk": "df -h",
+        "bonjour": "echo bonjour"
     }
 
     if action not in allowed:
+        print(f"Commande non reconnue: {action}")
         return {"status": "error", "message": f"Commande non autorisée: {action}"}
+
+    if action == "bonjour":
+        print("Le client a dit : bonjour")
+        return {"status": "success", "output": "Affiché sur le serveur : bonjour"}
 
     try:
         result = subprocess.getoutput(allowed[action])

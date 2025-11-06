@@ -5,7 +5,7 @@ import numpy as np
 from vosk import Model, KaldiRecognizer
 from datetime import datetime
 
-SERVER_URL = "http://100.82.43.17:8000"  # <-- IP du serveur distant
+SERVER_URL = "http://192.168.0.45:8000"
 
 model = Model("models/fr")
 recognizer = KaldiRecognizer(model, 16000)
@@ -23,8 +23,8 @@ def send_remote_command(action):
         data = r.json()
         if data.get("status") == "success":
             speak("Commande exécutée avec succès.")
-            print("✅ Succès : commande distante exécutée.")
-            print("📜 Résultat :")
+            print("Succès : commande distante exécutée.")
+            print("Résultat :")
             print(data.get("output", ""))
         else:
             speak("Erreur lors de l'exécution.")
@@ -34,7 +34,7 @@ def send_remote_command(action):
 def handle_command(text):
     text = text.lower()
     if "bonjour" in text:
-        print("✅ Succès : voix détectée, tu as dit 'bonjour' !")
+        print("Succès : voix détectée, tu as dit 'bonjour' !")
         speak("Bonjour Maxence, comment puis-je t’aider ?")
     elif "docker" in text and "redémarre" in text:
         send_remote_command("docker_restart")
@@ -46,11 +46,11 @@ def handle_command(text):
         speak("Au revoir Maxence !")
         exit(0)
     else:
-        print("❌ Aucun mot clé détecté.")
+        print("Aucun mot clé détecté.")
         speak("Je n’ai pas compris. Peux-tu répéter ?")
 
 def listen():
-    print("🎤 Jarvis écoute... (Ctrl+C pour arrêter)")
+    print("Jarvis écoute... (Ctrl+C pour arrêter)")
     with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1) as stream:
         while True:
             data, _ = stream.read(4000)
@@ -63,7 +63,7 @@ def listen():
                 result = json.loads(recognizer.Result())
                 text = result.get("text", "").strip()
                 if text:
-                    print(f"\n🗣️  Tu as dit : {text}")
+                    print(f"\n Tu as dit : {text}")
                     handle_command(text)
 
 if __name__ == "__main__":
